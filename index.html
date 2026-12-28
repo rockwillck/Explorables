@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<title>What is Monte-Carlo?</title>
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<meta name="description" content="" />
+	<link rel="stylesheet" type="text/css" href="style.css" />
+	<link rel="icon" href="">
+</head>
+<body>
+	<div class="essay">
+		<h1>What is Monte-Carlo?</h1>
+
+		<h2>Quick answer (tl;dr)</h2>
+		<p>Monte-Carlo is a method for solving problems using random sampling.</p>
+
+		<h2>So... what does that mean?</h2>
+		<p>Well... let's say we want to know what percent of the population is female. We don't exactly want to count every single person in the population. On the scale of Earth, that's about <span id="populationEstimate"></span> people to count!</p>
+
+		<p>Give it a try (each dot is ~8 million people):</p>
+		<div class="demo">
+			<p class="counter" id="numFem">0 female / 0 total = -%</p>
+			<p class="label">Click on each dot (blue = male, pink = female).</p>
+			<div id="wholePopulation">
+			</div>
+		</div>
+		
+		<p>Bit like bubble wrap, innit?</p>
+		<p>Now, those of you who had the tenacity to get to around 100 total clicks might have noticed that the proportion began to stabilize a bit. In fact, look at the graph below (this is literally a graph of what you just clicked):</p>
+
+		<div class="demo">
+			<canvas id="clickGraph"></canvas>
+		</div>
+
+		<p>The gray line here is the <i>actual</i> percentage of the population that is female. The orange line represents what your approximation looks like, if you looked only at the people you counted. As you count more people, you should see your orange line stabilize (more or less) around the gray line. If you don't see an orange line, or it's not quite stable yet, try clicking some more.</p>
+
+		<p>This is the idea behind Monte-Carlo approximations. Instead of checking every single element in a population, take a small sample and generalize the results.</p>
+
+		<h2>3.141592...</h2>
+		<p>There's a whole lot of really cool places to use a Monte-Carlo approach.</p>
+		<p>For example... we could approximate π!</p>
+		<h3>The area of a circle</h3>
+		<p>is πr<sup>2</sup>. That means that if you can approximate the area of a circle, you can work backwards to π.</p>
+		<p>Specifically, π = A/r<sup>2</sup>. And if we specify that we're talking about a unit circle (that is, a circle where r = 1), then π = A.</p>
+		<p>So then, we need a Monte-Carlo way to get the area of a circle. How do we do that though?</p>
+		
+		<h3>Pixels?</h3>
+		<p>We need a way to "sample" area. Unlike a population, there's no definitive <b>element</b> of area (that is, there's no such thing as one area as there is one person) <sup>...until you get to measure theory</sup>. So then how do we define our "element"? What about... pixels?</p>
+		<p>On a screen, when you want to draw a circle, you're not drawing a smooth, continuous shape.</p>
+		<img src="circ.jpg" alt="chrome logo on a screen's pixels">
+		<p>Instead, you're looking at an <i>approximation</i> of a circle made up of rectangular pixels. The smaller the pixel (aka the higher the resolution), the better your approximation.</p>
+		<p>The area of your approximation, then, is A<sub>pixel</sub> * (# of pixels). Then, we could approximate π at increasingly granular levels by increasing the resolution of our circle! Try that below:</p>
+		<div class="demo">
+			<p class="counter" id="pixArea">A = 12 * 1/4 = 3</p>
+			<input type="range" min="0" max="100" id="pixelDensity" onchange="renderPixels()" value="0">
+			<canvas id="pixelPi"></canvas>
+		</div>
+		<p>Hmmm... this does seem to work, but that's a lot of pixels! Is there a way to sample area that doesn't require us to count as much? After all, the whole point of Monte-Carlo is to count less.</p>
+		
+		<h3>A little bit of probability</h3>
+		<p>Here's a question: if I draw a square of area 16 on top of a square of area 64, and then I throw a dart, what's the probability I end up on the smaller square?</p>
+
+		<div class="demo">
+			<canvas id="darts"></canvas>
+		</div>
+		
+		<p>Well... it's 16/64 = 25%! That makes intuitive sense: it's just the area of the smaller square over the area of the bigger square.</p>
+		<p>So then, what if we draw a unit circle on a square? Then, the probability that you end up on the circle is A<sub>circle</sub>/A<sub>square</sub> = π/A<sub>square</sub>.</p>
+		<p>So why don't we try modeling our approximation on darts?</p>
+		
+		<h3>Darts</h3>
+		<p>A<sub>square</sub> = 2<sup>2</sup> = 4, since the radius = 1 and so diameter = 2.</p>
+
+		<p>Try throwing a few darts:</p>
+		<div class="demo">
+			<p id="pioverfour">π/4 = ?</p>
+			<button onclick="throwDart()">throw</button>
+			<canvas id="darts2"></canvas>
+		</div>
+
+		<p>For reference, you needed 2292 boxes in the pixel approximation for it to round correctly to 3.14. In all but the unluckiest few cases, you didn't need to click that button 2292 times before you got pretty close to 3.14 here.</p>
+
+		<p>The drawback of this approach lies, however, in exactly that: <i>the unluckiest cases</i>. Because this is an approach that uses <u>random sampling</u> to get around counting a census, you inherently take on some risk that your randomness will bite you in the ass.</p>
+		
+		<p>One way to get around this is to measure the <a href="https://en.wikipedia.org/wiki/Entropy_(information_theory)">entropy</a> of your samples. Even that, unfortunately, won't always avoid pitfalls in patterned data or just sheer bad luck. Monte-Carlo sampling just assumes that if take a random sample a sufficient number of times, you can brute-force your way past these issues. In the end, that's what Monte-Carlo is: <b>hopeful brute-forcing</b>.</p>
+
+		<h2>Applications and Further Reading</h2>
+		<p>There's lots of applications of Monte-Carlo algorithms. It's especially relevant in <a href="https://www.youtube.com/watch?v=Qqz5AJjyugM">social science</a> because people are typically not evenly patterned and as such don't trip-up random sampling. These algorithms are also widely used in <a href="https://digna.ai/blog/monte-carlo-simulation-applications">finance</a> and <a href="https://www.ibm.com/think/topics/monte-carlo-simulation">computational simulations</a>.</p>
+		<p>Monte-Carlo can even be used in biochemistry, as I will shamelessly plug my own presentation from years ago <a href="https://youtu.be/6szIX4NKOb4?t=1752">here</a>.</p>
+
+		<h2>Thanks for reading!</h2>
+	</div>
+	
+
+	<script src="app.js"></script>
+</body>
+</html>
